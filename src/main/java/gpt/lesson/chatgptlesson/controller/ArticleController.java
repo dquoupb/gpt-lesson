@@ -1,10 +1,10 @@
 package gpt.lesson.chatgptlesson.controller;
 
+import gpt.lesson.chatgptlesson.dto.ArticleCreateRequest;
 import gpt.lesson.chatgptlesson.dto.ArticleResponse;
 import gpt.lesson.chatgptlesson.service.ArticleService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -44,5 +44,13 @@ public class ArticleController {
     public ArticleResponse findById(Long id) {
         System.out.println("ArticleController#findById 호출");
         return articleService.findById(id);
+    }
+
+    @PostMapping("/article")
+    public String createArticle(
+            @Valid @RequestBody ArticleCreateRequest request
+    ) {
+        System.out.println(request.getContent());
+        return "게시글 등록 성공";
     }
 }

@@ -4,26 +4,32 @@ import gpt.lesson.chatgptlesson.dto.ArticleCreateRequest;
 import gpt.lesson.chatgptlesson.dto.ArticleResponse;
 import gpt.lesson.chatgptlesson.service.ArticleService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
 /**
- * 내부 흐름
- * 1. 요청이 내장 톰캣으로 들어옴
- * 2. 톰캣이 요청을 DispatcherServlet으로 넘김
- * 3. DispatcherServlet이 HandlerMapping에게 물어봄
- *    "GET /api/articles 처리할 Controller 있어?"
- * 4. HandlerMapping이 ArticleController.findAll()을 찾음
- * 5. DispatcherServlet이 HandlerAdapter에게 실행을 맡김
- * 6. HandlerAdapter가 ArticleController.findAll() 호출
- * 7. Controller가 ArticleService.findAll() 호출
- * 8. Service가 ArticleRepository.findAll() 호출
- * 9. Repository가 Article 목록 반환
- * 10. Service가 Article을 ArticleResponse로 변환
- * 11. Controller가 List<ArticleResponse> 반환
- * 12. HttpMessageConverter가 Java 객체를 JSON으로 변환
- * 13. 클라이언트에게 JSON 응답 반환
+ * Global Exception Handler 예제
+ *
+ * 수행 순서
+ * Client
+ *  → Controller
+ *  → Service
+ *  → 예외 발생
+ *  → GlobalExceptionHandler
+ *  → ErrorResponse 생성
+ *  → HTTP Response 반환
+ *
+ *
+ *  다시 정리
+ * 1. Client가 GET /api/articles/999 요청
+ * 2. ArticleController.getArticle(999) 실행
+ * 3. ArticleService.getArticle(999) 실행
+ * 4. 게시글 없음
+ * 5. throw new ArticleNotFoundException(999)
+ * 6. Controller로 예외 전파
+ * 7. GlobalExceptionHandler가 ArticleNotFoundException 처리
+ * 8. ErrorResponse 생성
+ * 9. HTTP 404 + JSON 응답 반환
  */
 @RestController
 @RequestMapping("/api")
@@ -34,23 +40,26 @@ public class ArticleController {
         this.articleService = articleService;
     }
 
-    @GetMapping("/articles")
-    public List<ArticleResponse> findAll() {
-        System.out.println("ArticleController#findAll 호출");
-        return articleService.findAll();
-    }
-
     @GetMapping("/article/{id}")
-    public ArticleResponse findById(Long id) {
-        System.out.println("ArticleController#findById 호출");
-        return articleService.findById(id);
+    public ArticleResponse getArticle(@PathVariable Long id) {
+        return articleService.getArticle(id);
     }
 
+    // 직접 금기어 확인해서 예외 발생시킬 때
     @PostMapping("/article")
-    public String createArticle(
+    @ResponseStatus(HttpStatus.CREATED)
+    public ArticleResponse createArticle(
+            @RequestBody ArticleCreateRequest request
+    ) {
+        return articleService.createArticle(request);
+    }
+
+    // @Valid 어노테이션을 타서 예외가 발생했을 때
+    @PostMapping("/article2")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ArticleResponse createArticle2(
             @Valid @RequestBody ArticleCreateRequest request
     ) {
-        System.out.println(request.getContent());
-        return "게시글 등록 성공";
+        return articleService.createArticle2(request);
     }
 }

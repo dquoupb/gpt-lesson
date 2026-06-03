@@ -3,20 +3,27 @@ package gpt.lesson.chatgptlesson.annotation;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 
-import java.util.List;
+import java.util.Arrays;
 
-// <NoForbiddenWords, String> -> NoForbiddenWords 어노테이션이 붙은 String 값을 검증하는 validator
-public class NoForbiddenWordsValidator implements ConstraintValidator<NoForbiddenWords, String> {
+// 이전에 만든 예시day20이랑 조금 달라졌음
+// 직접 필드위에 금지어를 지정할 수 있도록 바뀌었음(ArticleCreateRequest 참고)
+public class NoForbiddenWordsValidator
+        implements ConstraintValidator<NoForbiddenWords, String> {
 
-    private static final List<String> FORBIDDEN_WORDS = List.of("바보", "광고");
+    private String[] forbiddenWords;
 
     @Override
-    public boolean isValid(String value, ConstraintValidatorContext constraintValidatorContext) {
-        if(value == null){
-            return true; // null일때 true로 한 이유는, 빈값일때 @NotBlank, NotNull 과 같은 어노테이션에서 검증하게 하기 위해서
+    public void initialize(NoForbiddenWords constraintAnnotation) {
+        this.forbiddenWords = constraintAnnotation.forbiddenWords();
+    }
+
+    @Override
+    public boolean isValid(String value, ConstraintValidatorContext context) {
+        if (value == null || value.isBlank()) {
+            return true;
         }
 
-        // true면 검증 성공, false면 검증 실패
-        return FORBIDDEN_WORDS.stream().noneMatch(value::contains);
+        return Arrays.stream(forbiddenWords)
+                .noneMatch(value::contains);
     }
 }

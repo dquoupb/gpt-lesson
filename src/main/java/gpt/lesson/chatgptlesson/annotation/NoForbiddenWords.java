@@ -15,5 +15,7 @@ public @interface NoForbiddenWords {
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
+
+    String[] forbiddenWords() default {};
 }
 
